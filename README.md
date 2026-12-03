@@ -38,7 +38,10 @@ Add to your `.env`:
 ```env
 MAIL_MAILER=plunk
 PLUNK_API_KEY=sk_your_secret_key
+PLUNK_PUBLIC_API_KEY=pk_your_public_key
 ```
+
+`PLUNK_PUBLIC_API_KEY` is only needed for event tracking. Leave it out if you don't call `trackEvent()`.
 
 For self-hosted Plunk:
 
@@ -89,7 +92,7 @@ Plunk::sendTemplate('user@example.com', 'tmpl_welcome', [
 
 ### Event Tracking
 
-Track events to trigger automations and segment contacts:
+Track events to trigger automations and segment contacts. Plunk's `/v1/track` endpoint only accepts public keys, so this needs `PLUNK_PUBLIC_API_KEY` set; without it, `trackEvent()` throws a `RuntimeException`.
 
 ```php
 Plunk::trackEvent('user@example.com', 'signed_up', [
