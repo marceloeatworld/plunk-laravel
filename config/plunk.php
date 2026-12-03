@@ -32,20 +32,23 @@ return [
     |--------------------------------------------------------------------------
     |
     | This is the base URL for the Plunk API. For the official Plunk service,
-    | this should be 'https://api.useplunk.com'. For self-hosted instances,
-    | it will be your domain, for example 'https://plunk.yourdomain.com'.
+    | this should be 'https://next-api.useplunk.com' (the old
+    | 'https://api.useplunk.com' is discontinued and returns HTTP 410).
+    | For self-hosted instances, use your API subdomain, for example
+    | 'https://api.yourdomain.com'.
     |
     */
-    'api_url' => env('PLUNK_API_URL', 'https://api.useplunk.com'),
+    'api_url' => env('PLUNK_API_URL', 'https://next-api.useplunk.com'),
 
     /*
     |--------------------------------------------------------------------------
     | Plunk API Endpoint
     |--------------------------------------------------------------------------
     |
-    | This is the endpoint for sending emails. For the official Plunk service,
-    | this should be '/v1/send'. For self-hosted instances, it might be
-    | different, for example '/api/v1/send'.
+    | This is the endpoint for sending emails. It is '/v1/send' for both the
+    | official Plunk service and current self-hosted instances. Only change
+    | it if your instance serves the API under a path prefix, for example
+    | '/api/v1/send'.
     |
     */
     'endpoint' => env('PLUNK_API_ENDPOINT', '/v1/send'),

@@ -38,8 +38,8 @@ class PlunkTransportTest extends TestCase
         Http::assertSent(function ($request) {
             return $request->url() === 'https://api.useplunk.com/v1/send'
                 && $request['subject'] === 'Integration Test'
-                && $request['from'] === 'sender@example.com'
-                && $request['name'] === 'Sender Name';
+                && $request['from'] === ['name' => 'Sender Name', 'email' => 'sender@example.com']
+                && !isset($request['name']);
         });
     }
 
