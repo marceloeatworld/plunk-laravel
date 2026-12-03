@@ -27,13 +27,13 @@ class PlunkService
             'body' => $body,
         ];
 
-        foreach (['from', 'name', 'reply', 'subscribed', 'headers', 'attachments'] as $field) {
+        foreach (['from', 'name', 'reply', 'subscribed', 'headers', 'attachments', 'delivery'] as $field) {
             if (isset($options[$field])) {
                 $payload[$field] = $options[$field];
             }
         }
 
-        return $this->requestSecret('POST', $this->endpoint, $payload);
+        return $this->requestSecret('POST', $this->endpoint, $payload, $this->idempotencyHeaders($options['idempotencyKey'] ?? null));
     }
 
     /**
@@ -53,13 +53,13 @@ class PlunkService
             $payload['data'] = $data;
         }
 
-        foreach (['from', 'name', 'reply', 'subscribed', 'headers'] as $field) {
+        foreach (['from', 'name', 'reply', 'subscribed', 'headers', 'attachments', 'delivery'] as $field) {
             if (isset($options[$field])) {
                 $payload[$field] = $options[$field];
             }
         }
 
-        return $this->requestSecret('POST', $this->endpoint, $payload);
+        return $this->requestSecret('POST', $this->endpoint, $payload, $this->idempotencyHeaders($options['idempotencyKey'] ?? null));
     }
 
     /**
@@ -67,7 +67,7 @@ class PlunkService
      *
      * @param array<string, mixed> $data Event data / contact metadata
      */
-    public function trackEvent(string $email, string $event, array $data = [], bool $subscribed = true): array
+    public function trackEvent(string $email, string $event, array $data = [], bool $subscribed = true, ?string $idempotencyKey = null): array
     {
         $payload = [
             'email' => $email,
@@ -79,7 +79,7 @@ class PlunkService
             $payload['data'] = $data;
         }
 
-        return $this->requestPublic('POST', '/v1/track', $payload);
+        return $this->requestPublic('POST', '/v1/track', $payload, $this->idempotencyHeaders($idempotencyKey));
     }
 
     /**
@@ -90,12 +90,20 @@ class PlunkService
         return $this->requestSecret('POST', '/v1/verify', ['email' => $email]);
     }
 
-    protected function requestSecret(string $method, string $endpoint, array $data = []): array
+    /**
+     * Build the Idempotency-Key header Plunk uses to run a request at most once.
+     */
+    protected function idempotencyHeaders(?string $key): array
     {
-        return $this->dispatch($method, $endpoint, $this->secretApiKey, $data);
+        return $key === null || $key === '' ? [] : ['Idempotency-Key' => $key];
     }
 
-    protected function requestPublic(string $method, string $endpoint, array $data = []): array
+    protected function requestSecret(string $method, string $endpoint, array $data = [], array $headers = []): array
+    {
+        return $this->dispatch($method, $endpoint, $this->secretApiKey, $data, $headers);
+    }
+
+    protected function requestPublic(string $method, string $endpoint, array $data = [], array $headers = []): array
     {
         if ($this->publicApiKey === null || $this->publicApiKey === '') {
             throw new \RuntimeException(
@@ -104,13 +112,14 @@ class PlunkService
             );
         }
 
-        return $this->dispatch($method, $endpoint, $this->publicApiKey, $data);
+        return $this->dispatch($method, $endpoint, $this->publicApiKey, $data, $headers);
     }
 
-    protected function dispatch(string $method, string $endpoint, string $apiKey, array $data): array
+    protected function dispatch(string $method, string $endpoint, string $apiKey, array $data, array $headers = []): array
     {
         try {
             $response = Http::withToken($apiKey)
+                ->withHeaders($headers)
                 ->$method($this->baseUrl . $endpoint, $data);
 
             if ($response->successful()) {

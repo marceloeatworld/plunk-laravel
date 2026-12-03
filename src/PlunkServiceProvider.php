@@ -31,7 +31,7 @@ class PlunkServiceProvider extends ServiceProvider
             return new PlunkService(
                 config('plunk.api_key', ''),
                 config('plunk.public_api_key'),
-                config('plunk.api_url', 'https://api.useplunk.com'),
+                config('plunk.api_url', 'https://next-api.useplunk.com'),
                 config('plunk.endpoint', '/v1/send'),
             );
         });

@@ -30,6 +30,23 @@ PLUNK_PUBLIC_API_KEY=pk_xxxxxxxxxxxx
 
 If you don't use `trackEvent()`, nothing changes — `sendEmail()`, `sendTemplate()`, and `verifyEmail()` continue to use the secret key, and the `mail.default=plunk` transport is unaffected.
 
+### Default API URL is now `https://next-api.useplunk.com`
+
+Plunk discontinued `https://api.useplunk.com`; it now answers every request with HTTP 410. The package default moved to `https://next-api.useplunk.com`. If your `.env` sets `PLUNK_API_URL=https://api.useplunk.com`, delete that line or point it at the new host.
+
+Current self-hosted instances serve the API at the root of their API subdomain, so `PLUNK_API_URL=https://api.yourdomain.com` with no `PLUNK_API_ENDPOINT` override is enough.
+
+### Sender name goes inside `from`
+
+The mail transport now sends `"from": {"name": "...", "email": "..."}` instead of a separate `name` field, which Plunk has deprecated. This package targets the current Plunk API; if you self-host the discontinued Plunk v1, stay on v1.x of this package.
+
+## New in v2.0
+
+- Inline images embedded with `$message->embed()` are sent with `disposition: inline` and their `contentId`, so `cid:` references display.
+- `sendEmail()` and `sendTemplate()` accept a `delivery` option for scheduled sends and throttling.
+- `sendEmail()`, `sendTemplate()` (`idempotencyKey` option) and `trackEvent()` (`$idempotencyKey` argument) can send an `Idempotency-Key` header.
+- `sendTemplate()` accepts `attachments`.
+
 ## Endpoint → key map
 
 | Method            | Endpoint     | Key   |
